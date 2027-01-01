@@ -74,6 +74,13 @@ def duplicate_producer() -> Producer:
     return pipeline(StubProducer(response_stub_data), AddIndexIdentifier())
 
 
+def test_duplicate_introspector_ignores_all_zero_feature_column() -> None:
+    x = np.array([[1, 2], [1, 2]] + [[i, i**2] for i in range(3, 23)], float)
+    samples = np.column_stack((x, np.zeros(len(x))))
+    result = Duplicates.introspect(lambda n: [Batch({"x": samples})])
+    assert any({0, 1}.issubset(c.indices) for c in result.results["x"])
+
+
 def test_duplicate_introspector(duplicate_producer: Producer) -> None:
     # use percentile to find the threshold -- this is normal distribution data
     # so it isn't shaped like the typical "long tail"
