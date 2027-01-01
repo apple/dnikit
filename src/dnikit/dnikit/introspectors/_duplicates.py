@@ -412,6 +412,7 @@ class Duplicates(Introspector):
             #
             # https://medium.com/analytics-vidhya/the-k-nearest-neighbor-knn-machine-learning-algorithm-part-2-8bdc9a05c041  # noqa: E501
             l2 = np.linalg.norm(responses, axis=0)
+            l2 = np.where(l2 == 0, 1.0, l2)
             normalized_responses = responses / l2
 
             # build the clusters (indexes in the responses of duplicate clusters)

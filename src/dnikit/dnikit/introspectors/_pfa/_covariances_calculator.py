@@ -131,6 +131,7 @@ class _CovariancesCalculator:
         n, c = x_batch.shape
         self._check_or_init_size(c)
         self._count += n
+        x_batch = np.asarray(x_batch, dtype=np.float64)
         self._sum_x += np.sum(x_batch, axis=0)
         self._sum_xxt += x_batch.T.dot(x_batch)
 

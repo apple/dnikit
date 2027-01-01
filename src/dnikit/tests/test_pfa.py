@@ -54,6 +54,18 @@ from dnikit.processors import (
 import dnikit.typing._types as t
 
 
+def test_covariance_is_stable_across_input_dtypes() -> None:
+    x = np.tile([[0, 0], [64, 64]], (16, 1))
+    covariances = []
+    for dtype in (np.float64, np.int8, np.float16):
+        samples = x.astype(dtype)
+        source = StubProducer({"x": samples})
+        pfa = PFA.introspect(source, batch_size=8)
+        covariances.append(pfa._internal_result["x"].covariances)
+    assert np.allclose(covariances[0], covariances[1])
+    assert np.allclose(covariances[0], covariances[2])
+
+
 def test_covariance_with_dead_units() -> None:
     # This test was introduced after issues #229 and #234
 
