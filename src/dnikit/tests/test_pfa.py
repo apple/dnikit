@@ -28,7 +28,7 @@ except ImportError:
     #   not defining functions using lambdas. This is never run, so it's left here.
     running_tf_1 = lambda: False  # noqa: E731
 
-from dnikit.base import pipeline, ResponseInfo
+from dnikit.base import Batch, pipeline, ResponseInfo
 from dnikit._availability import (
     _tensorflow_available,
     _pandas_available,
@@ -1142,3 +1142,20 @@ def test_pfa_show_chart() -> None:
     # Can only pass one recipe to PFA show for show chart
     with pytest.raises(DNIKitException):
         PFA.show((recipes, recipes), vis_type=PFA.VisType.CHART)
+
+
+def test_kl_recipe_with_single_unit_response() -> None:
+    # a response with one unit has a maximum KL divergence of log(1) == 0,
+    # which used to turn the units ratio into NaN and crash get_recipe
+    rng = np.random.default_rng(0)
+    data = {
+        "one_unit": rng.normal(size=(64, 1)),
+        "two_units": rng.normal(size=(64, 2)),
+    }
+    pfa = PFA.introspect(lambda n: [Batch(data)])
+
+    recipes = pfa.get_recipe(strategy=PFA.Strategy.KL())
+
+    assert recipes["one_unit"].original_output_count == 1
+    assert recipes["one_unit"].recommended_output_count == 1
+    assert recipes["two_units"].original_output_count == 2
