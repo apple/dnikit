@@ -81,6 +81,9 @@ class KL(PFAStrategyType):
         """
 
         def __call__(self, kl_divergence: float, max_kl_divergence: float) -> float:
+            if max_kl_divergence == 0:
+                # a response with a single unit has nothing to reduce -- keep it
+                return 1.0
             return 1 - np.divide(kl_divergence, max_kl_divergence)
 
     interpolation_function: t.Optional[KLInterpolationFunction] = None
